@@ -1,0 +1,296 @@
+{% extends "base.html" %}
+{% block title %}Prediksi | {{ app_name }}{% endblock %}
+{% block content %}
+{% include "_notice.html" %}
+
+<div class="row g-4 align-items-start">
+  {# ---- Kolom kiri: Form ---- #}
+  <div class="col-lg-7">
+    <div class="panel-card">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Formulir Prediksi Penerbangan</h2>
+          <p class="panel-subtitle">Masukkan parameter pra-keberangkatan untuk memprediksi potensi keterlambatan (&ge; 15 menit)</p>
+        </div>
+        <span class="badge-soft-blue">8 Fitur Pra-Keberangkatan</span>
+      </div>
+      <div class="panel-body">
+
+        {% if errors._global %}
+        <div class="aviation-notice mb-3" role="alert">
+          <div class="notice-icon"><i class="bi bi-exclamation-triangle-fill"></i></div>
+          <div class="notice-body">
+            <p class="mb-0">{{ errors._global }}</p>
+          </div>
+        </div>
+        {% endif %}
+
+        <form method="post" action="{{ url_for('predict') }}" id="predictionForm" novalidate>
+
+          {# -- Bagian 1: Identitas penerbangan -- #}
+          <div class="form-section-head">
+            <span class="form-step-badge">1</span>
+            <div>
+              <h3 class="form-section-title">Identitas Penerbangan</h3>
+              <p class="form-section-desc">Maskapai dan rute bandara</p>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="airline" class="form-label aviation-label">Maskapai <span class="text-danger">*</span></label>
+            <select id="airline" name="airline"
+                    class="form-select aviation-input {% if errors.airline %}is-invalid{% endif %}"
+                    required {% if not cats %}disabled{% endif %}>
+              {% if cats %}
+              <option value="">— Pilih Maskapai —</option>
+              {% for c in cats.AIRLINE %}
+              <option value="{{ c.code }}" {% if form.get('airline') == c.code %}selected{% endif %}>{{ c.label }}</option>
+              {% endfor %}
+              {% else %}
+              <option value="">Menunggu model/categories.json</option>
+              {% endif %}
+            </select>
+            {% if errors.airline %}<div class="invalid-feedback">{{ errors.airline }}</div>{% endif %}
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-sm-6">
+              <label for="origin" class="form-label aviation-label">Bandara Asal <span class="text-danger">*</span></label>
+              <select id="origin" name="origin"
+                      class="form-select aviation-input {% if errors.origin %}is-invalid{% endif %}"
+                      required {% if not cats %}disabled{% endif %}>
+                {% if cats %}
+                <option value="">— Pilih Bandara Asal —</option>
+                {% for c in cats.AIRPORT %}
+                <option value="{{ c.code }}" {% if form.get('origin') == c.code %}selected{% endif %}>{{ c.label }}</option>
+                {% endfor %}
+                {% else %}
+                <option value="">Menunggu categories.json</option>
+                {% endif %}
+              </select>
+              {% if errors.origin %}<div class="invalid-feedback">{{ errors.origin }}</div>{% endif %}
+            </div>
+            <div class="col-sm-6">
+              <label for="destination" class="form-label aviation-label">Bandara Tujuan <span class="text-danger">*</span></label>
+              <select id="destination" name="destination"
+                      class="form-select aviation-input {% if errors.destination %}is-invalid{% endif %}"
+                      required {% if not cats %}disabled{% endif %}>
+                {% if cats %}
+                <option value="">— Pilih Bandara Tujuan —</option>
+                {% for c in cats.AIRPORT %}
+                <option value="{{ c.code }}" {% if form.get('destination') == c.code %}selected{% endif %}>{{ c.label }}</option>
+                {% endfor %}
+                {% else %}
+                <option value="">Menunggu categories.json</option>
+                {% endif %}
+              </select>
+              {% if errors.destination %}<div class="invalid-feedback">{{ errors.destination }}</div>{% endif %}
+            </div>
+          </div>
+
+          <hr class="my-4 opacity-25">
+
+          {# -- Bagian 2: Jadwal -- #}
+          <div class="form-section-head">
+            <span class="form-step-badge">2</span>
+            <div>
+              <h3 class="form-section-title">Jadwal Keberangkatan</h3>
+              <p class="form-section-desc">Tanggal dan jam untuk menurunkan MONTH, DAY_OF_WEEK, SCHEDULED_HOUR</p>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-sm-6">
+              <label for="date" class="form-label aviation-label">Tanggal Berangkat <span class="text-danger">*</span></label>
+              <input id="date" name="date" type="date"
+                     class="form-control aviation-input {% if errors.date %}is-invalid{% endif %}"
+                     value="{{ form.get('date', '') }}" required>
+              {% if errors.date %}<div class="invalid-feedback">{{ errors.date }}</div>{% endif %}
+              <div class="form-text">Otomatis dikonversi ke <code>MONTH</code> dan <code>DAY_OF_WEEK</code>.</div>
+            </div>
+            <div class="col-sm-6">
+              <label for="time" class="form-label aviation-label">Jam Berangkat Terjadwal <span class="text-danger">*</span></label>
+              <input id="time" name="time" type="time"
+                     class="form-control aviation-input {% if errors.time %}is-invalid{% endif %}"
+                     value="{{ form.get('time', '') }}" required>
+              {% if errors.time %}<div class="invalid-feedback">{{ errors.time }}</div>{% endif %}
+              <div class="form-text">Otomatis dikonversi ke <code>SCHEDULED_HOUR</code> (0–23).</div>
+            </div>
+          </div>
+
+          <hr class="my-4 opacity-25">
+
+          {# -- Bagian 3: Rute & durasi -- #}
+          <div class="form-section-head">
+            <span class="form-step-badge">3</span>
+            <div>
+              <h3 class="form-section-title">Jarak &amp; Durasi</h3>
+              <p class="form-section-desc">DISTANCE dan SCHEDULED_TIME</p>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-4">
+            <div class="col-sm-6">
+              <label for="distance" class="form-label aviation-label">Jarak (mil) <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <input id="distance" name="distance" type="number" inputmode="numeric" step="1"
+                       min="{{ limits.distance[0] }}" max="{{ limits.distance[1] }}"
+                       class="form-control aviation-input {% if errors.distance %}is-invalid{% endif %}"
+                       value="{{ form.get('distance', '') }}" placeholder="Contoh: 740" required>
+                <span class="input-group-text aviation-addon">mil</span>
+                {% if errors.distance %}<div class="invalid-feedback">{{ errors.distance }}</div>{% endif %}
+              </div>
+              <div class="form-text">Rentang: {{ limits.distance[0] }}–{{ limits.distance[1] }} mil.</div>
+            </div>
+            <div class="col-sm-6">
+              <label for="scheduled_time" class="form-label aviation-label">Durasi Terjadwal (menit) <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <input id="scheduled_time" name="scheduled_time" type="number" inputmode="numeric" step="1"
+                       min="{{ limits.scheduled_time[0] }}" max="{{ limits.scheduled_time[1] }}"
+                       class="form-control aviation-input {% if errors.scheduled_time %}is-invalid{% endif %}"
+                       value="{{ form.get('scheduled_time', '') }}" placeholder="Contoh: 150" required>
+                <span class="input-group-text aviation-addon">menit</span>
+                {% if errors.scheduled_time %}<div class="invalid-feedback">{{ errors.scheduled_time }}</div>{% endif %}
+              </div>
+              <div class="form-text">Rentang: {{ limits.scheduled_time[0] }}–{{ limits.scheduled_time[1] }} menit.</div>
+            </div>
+          </div>
+
+          {# -- Tombol -- #}
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <button type="reset" class="btn btn-outline-navy px-3">
+              <i class="bi bi-arrow-counterclockwise me-1"></i> Reset
+            </button>
+            <button type="submit" class="btn btn-sky px-4 py-2" id="submitPredictBtn"
+                    {% if not model_status.ready %}disabled title="Model belum tersedia"{% endif %}>
+              <span class="btn-label"><i class="bi bi-airplane-engines me-2"></i>Prediksi</span>
+              <span class="btn-spinner d-none">
+                <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                Memproses...
+              </span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  {# ---- Kolom kanan: Hasil ---- #}
+  <div class="col-lg-5">
+    {% if result %}
+    <div class="panel-card result-card {{ 'result-delayed' if result.is_late else 'result-ontime' }}">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Hasil Prediksi</h2>
+          <p class="panel-subtitle">Random Forest Classifier</p>
+        </div>
+        <span class="status-pill {{ 'pill-warning' if result.is_late else 'pill-success' }}">
+          <i class="bi {{ 'bi-exclamation-triangle-fill' if result.is_late else 'bi-check-circle-fill' }}"></i>
+          {{ result.label }}
+        </span>
+      </div>
+      <div class="panel-body">
+        <div class="route-banner mb-4">
+          <div class="route-node">
+            <span class="route-code">{{ result.origin }}</span>
+            <span class="route-caption">Origin</span>
+          </div>
+          <div class="route-line">
+            <span class="route-airline">{{ result.airline }}</span>
+            <i class="bi bi-airplane-fill"></i>
+          </div>
+          <div class="route-node text-end">
+            <span class="route-code">{{ result.destination }}</span>
+            <span class="route-caption">Destination</span>
+          </div>
+        </div>
+
+        {% if result.p_late is not none %}
+        <div class="mb-4">
+          <div class="d-flex justify-content-between align-items-baseline mb-1">
+            <span class="fw-semibold text-navy">Probabilitas Terlambat</span>
+            <span class="prob-value {{ 'text-amber' if result.is_late else 'text-emerald' }}">
+              {{ result.p_late | pct(1) }}
+            </span>
+          </div>
+          <div class="progress aviation-progress mb-1">
+            <div class="progress-bar {{ 'bg-amber' if result.is_late else 'bg-emerald' }}"
+                 style="width:{{ (result.p_late * 100) | round(1) }}%"></div>
+          </div>
+          <div class="d-flex justify-content-between small text-muted">
+            <span>Tepat Waktu: {{ (1 - result.p_late) | pct(1) }}</span>
+            <span>Ambang: {{ result.threshold | pct(0) }} ({{ '%.2f' | format(result.threshold) }})</span>
+          </div>
+        </div>
+        {% endif %}
+
+        <dl class="info-list mb-4">
+          <div class="info-row">
+            <dt>Threshold Klasifikasi</dt>
+            <dd>
+              <code>{{ '%.2f' | format(result.threshold) }}</code>
+              ({{ 'Tuned' if result.threshold_is_tuned else 'Default Fallback' }})
+            </dd>
+          </div>
+          <div class="info-row">
+            <dt>Durasi Terjadwal</dt>
+            <dd>{{ result.scheduled_time | num }} menit</dd>
+          </div>
+          <div class="info-row">
+            <dt>Jarak</dt>
+            <dd>{{ result.distance | num }} mil</dd>
+          </div>
+        </dl>
+
+        <a href="{{ url_for('predict') }}" class="btn btn-outline-navy w-100">
+          <i class="bi bi-plus-circle me-1"></i> Prediksi Baru
+        </a>
+      </div>
+    </div>
+
+    {% else %}
+    <div class="panel-card mb-4">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Hasil Prediksi</h2>
+          <p class="panel-subtitle">Output akan tampil di sini setelah form dikirim</p>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="empty-panel">
+          <i class="bi bi-radar"></i>
+          <h4>Siap Melakukan Prediksi</h4>
+          <p class="mb-0">
+            {% if model_status.ready %}
+            Lengkapi form di samping lalu tekan <strong>Prediksi</strong>.
+            {% else %}
+            Tombol prediksi dinonaktifkan sementara hingga <code>model/model_ml.pkl</code>
+            dan <code>model/categories.json</code> tersedia.
+            {% endif %}
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <div class="panel-header">
+        <div>
+          <h3 class="panel-title">Prinsip Bebas Data Leakage</h3>
+          <p class="panel-subtitle">Mengapa hanya 8 fitur ini yang digunakan?</p>
+        </div>
+      </div>
+      <div class="panel-body">
+        <p class="small text-muted mb-3">
+          Agar prediksi valid <strong>sebelum pesawat lepas landas</strong>, model hanya menerima
+          data jadwal dan rute yang diketahui sebelum keberangkatan:
+        </p>
+        <ul class="stage-list small mb-0">
+          <li><i class="bi bi-shield-check"></i><span>Kolom pasca-keberangkatan (<code>TAXI_OUT</code>, <code>WHEELS_OFF</code>, <code>AIR_TIME</code>, <code>ARRIVAL_DELAY</code>) sengaja dibuang.</span></li>
+          <li><i class="bi bi-shield-check"></i><span>Target biner: <strong>Terlambat (1)</strong> jika <code>DEPARTURE_DELAY ≥ 15</code> menit, selain itu <strong>Tepat Waktu (0)</strong>.</span></li>
+        </ul>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

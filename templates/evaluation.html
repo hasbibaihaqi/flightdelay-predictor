@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% block title %}Evaluasi | {{ app_name }}{% endblock %}
+{% block content %}
+{% include "_notice.html" %}
+
+{# ---- Metrik ringkasan ---- #}
+<section class="row g-3 mb-4">
+  {% for label, key in metric_rows %}
+  <div class="col-6 col-xl">
+    <div class="stat-card">
+      <div class="stat-header">
+        <span class="stat-label">{{ label }} (Test)</span>
+        <span class="stat-icon icon-sky"><i class="bi bi-graph-up"></i></span>
+      </div>
+      <div class="stat-value stat-value-sm">
+        {{ metrics.test.get(key) | pct if metrics.available else '—' }}
+      </div>
+      <div class="stat-foot">
+        {% if metrics.available %}Train: {{ metrics.train.get(key) | pct }}{% else %}Menunggu metrics.json{% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</section>
+
+{# ---- Tabel perbandingan ---- #}
+<div class="panel-card mb-4">
+  <div class="panel-header">
+    <div>
+      <h2 class="panel-title">Metrik Evaluasi — Train vs Test</h2>
+      <p class="panel-subtitle">Nilai aktual dari <code>model/metrics.json</code> hasil eksekusi Colab</p>
+    </div>
+    {% if metrics.generated_at %}
+    <span class="badge-soft-blue">Dilatih: {{ metrics.generated_at }}</span>
+    {% endif %}
+  </div>
+  <div class="panel-body">
+    {% if metrics.available %}
+    <div class="table-responsive">
+      <table class="table aviation-table align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Metrik</th>
+            <th>Data Latih (Train)</th>
+            <th>Data Uji (Test)</th>
+            <th>Gap (Train − Test)</th>
+            <th style="width:30%">Visualisasi Test</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for label, key in metric_rows %}
+          {% set tr = metrics.train.get(key) %}
+          {% set te = metrics.test.get(key) %}
+          {% set gap = metrics.gap.get(key) %}
+          <tr>
+            <td class="fw-semibold">{{ label }}</td>
+            <td>{{ tr | pct }}</td>
+            <td class="fw-bold text-navy">{{ te | pct }}</td>
+            <td class="{% if gap is not none and gap > 0.05 %}text-danger{% endif %}">
+              {% if gap is not none %}{{ '%+.2f%%' | format(gap * 100) }}{% else %}—{% endif %}
+            </td>
+            <td>
+              {% if te is not none and te is number %}
+              <div class="progress aviation-progress">
+                <div class="progress-bar bg-sky" style="width:{{ (te * 100) | round(1) }}%"></div>
+              </div>
+              {% else %}—{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-panel">
+      <i class="bi bi-speedometer"></i>
+      <h4>Metrik Evaluasi Belum Tersedia</h4>
+      <p class="mb-0">Tabel ini akan terisi otomatis dari <code>model/metrics.json</code> setelah notebook Colab dieksekusi.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{# ---- Feature importance bars ---- #}
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="panel-card h-100">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Feature Importance</h2>
+          <p class="panel-subtitle">Kontribusi relatif setiap fitur dari <code>model/feature_importance.csv</code></p>
+        </div>
+      </div>
+      <div class="panel-body">
+        {% if importance %}
+        <ul class="bars">
+          {% for item in importance %}
+          <li>
+            <span class="bars-label">{{ item.label }}</span>
+            <span class="bar-track"><span class="bar-fill" style="width:{{ item.width }}%"></span></span>
+            <span class="bars-value">{{ item.value | round(4) }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <div class="empty-panel">
+          <i class="bi bi-bar-chart-line"></i>
+          <h4>Feature Importance Belum Tersedia</h4>
+          <p class="mb-0">Grafik ini membaca langsung <code>model/feature_importance.csv</code> hasil pelatihan Colab.</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="panel-card h-100">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Grafik Evaluasi</h2>
+          <p class="panel-subtitle">Gambar yang dihasilkan notebook Colab</p>
+        </div>
+      </div>
+      <div class="panel-body">
+        {% if images %}
+        <div class="row g-3">
+          {% for img in images %}
+          <div class="col-12">
+            <p class="small fw-semibold text-navy mb-1">{{ img.title }}</p>
+            <img src="{{ url_for('static', filename='img/' ~ img.file) }}"
+                 alt="{{ img.title }}"
+                 class="img-fluid rounded"
+                 style="border:1px solid var(--border-subtle);">
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-panel">
+          <i class="bi bi-image"></i>
+          <h4>Gambar Evaluasi Belum Tersedia</h4>
+          <p class="mb-0">
+            Notebook Colab harus menghasilkan:
+            <code>confusion_matrix.png</code>,
+            <code>feature_importance.png</code>, dan
+            <code>class_distribution.png</code>
+            di folder <code>static/img/</code>.
+          </p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{# ---- Distribusi kelas ---- #}
+{% if metrics.available and metrics.class_distribution %}
+<div class="panel-card">
+  <div class="panel-header">
+    <div>
+      <h2 class="panel-title">Distribusi Kelas Target</h2>
+      <p class="panel-subtitle">Jumlah sampel per kelas pada dataset pelatihan</p>
+    </div>
+  </div>
+  <div class="panel-body">
+    <div class="table-responsive">
+      <table class="table aviation-table align-middle mb-0" style="max-width:420px">
+        <thead><tr><th>Kelas</th><th>Label</th><th>Jumlah Sampel</th></tr></thead>
+        <tbody>
+          {% for cls, cnt in metrics.class_distribution.items() %}
+          <tr>
+            <td><code>{{ cls }}</code></td>
+            <td>{% if cls|string == '1' %}Terlambat{% else %}Tepat Waktu{% endif %}</td>
+            <td>{{ cnt | num }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

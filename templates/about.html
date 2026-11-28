@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- Hero About -->
+<section class="welcome-banner mb-4">
+    <span class="welcome-badge"><i class="bi bi-mortarboard"></i> Proyek Akademik Pembelajaran Mesin</span>
+    <h2 class="welcome-title mt-2">Tentang {{ app_name }}</h2>
+    <p class="welcome-desc mb-0">
+        <strong>{{ app_name }}</strong> ({{ app_tagline }}) adalah aplikasi web sistem pendukung keputusan berbasis
+        <em>Machine Learning</em> untuk memprediksi risiko keterlambatan keberangkatan penerbangan domestik AS (&ge; 15
+        menit)
+        menggunakan algoritma <strong>Random Forest Classifier</strong>.
+    </p>
+</section>
+
+<div class="row g-4 mb-4">
+    <!-- Latar Belakang & Tujuan -->
+    <div class="col-lg-7">
+        <div class="panel-card h-100">
+            <div class="panel-header">
+                <div>
+                    <h3 class="panel-title">Latar Belakang &amp; Tujuan Penelitian</h3>
+                    <p class="panel-subtitle">Mengapa prediksi keterlambatan penerbangan penting?</p>
+                </div>
+            </div>
+            <div class="panel-body">
+                <p>
+                    Keterlambatan penerbangan menimbulkan dampak berantai terhadap jadwal operasional bandara, biaya
+                    maskapai,
+                    hingga ketidakpastian perjalanan penumpang. Dataset historis <strong>US DOT Bureau of Transportation
+                        Statistics (BTS) 2015</strong>
+                    mencatat jutaan penerbangan domestik yang mengandung pola musiman, jam sibuk, rute bandara, dan
+                    performa maskapai.
+                </p>
+                <p class="mb-2 fw-semibold text-navy">Tujuan Utama Pengembangan:</p>
+                <ul class="stage-list mb-0">
+                    <li><i class="bi bi-check2-circle"></i><span>Membangun model klasifikasi biner <strong>Random
+                                Forest</strong> yang valid secara metodologis tanpa <em>data leakage</em>.</span></li>
+                    <li><i class="bi bi-check2-circle"></i><span>Menyediakan antarmuka prediksi web yang cepat,
+                            responsif, dan mudah dipahami oleh pengguna akhir.</span></li>
+                    <li><i class="bi bi-check2-circle"></i><span>Menyajikan visualisasi analitik historis serta metrik
+                            evaluasi model secara transparan dan jujur.</span></li>
+                    <li><i class="bi bi-check2-circle"></i><span>Menyimpan riwayat prediksi secara permanen ke database
+                            SQLite untuk kebutuhan audit dan penelusuran.</span></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Informasi Pengembang & Akademik -->
+    <div class="col-lg-5">
+        <div class="panel-card h-100">
+            <div class="panel-header">
+                <div>
+                    <h3 class="panel-title">Informasi Pengembang</h3>
+                    <p class="panel-subtitle">
+                    <div class="panel-body">
+                        <dl class="info-list mb-0">
+                            <div class="info-row">
+                                <dt>Nama Pengembang</dt>
+                                <dd>{{ developer.name }}</dd>
+                            </div>
+                            <div class="info-row">
+                                <dt>NIM</dt>
+                                <dd>{{ developer.nim }}</dd>
+                            </div>
+                            <div class="info-row">
+                                <dt>Program Studi</dt>
+                                <dd>{{ developer.program }}</dd>
+                            </div>
+                            <div class="info-row">
+                                <dt>Perguruan Tinggi</dt>
+                                <dd>{{ developer.university }}</dd>
+                            </div>
+                            <div class="info-row">
+                                <dt>Mata Kuliah</dt>
+                                <dd>{{ developer.course }}</dd>
+                            </div>
+                            <div class="info-row">
+                                <dt>Dosen Pengampu</dt>
+                                <dd>{{ developer.lecturer }}</dd>
+                            </div>
+                            <div class="info-row">
+                                <dt>Tahun</dt>
+                                <dd>{{ developer.academic_year }}</dd>
+                            </div>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Metodologi & Fitur -->
+        <div class="row g-4 mb-4">
+            <div class="col-lg-6">
+                <div class="panel-card h-100">
+                    <div class="panel-header">
+                        <div>
+                            <h3 class="panel-title">Metodologi &amp; Algoritma Random Forest</h3>
+                            <p class="panel-subtitle">Pendekatan ensemble learning untuk data tabular berskala besar</p>
+                        </div>
+                    </div>
+                    <div class="panel-body">
+                        <p>
+                            <strong>Random Forest Classifier</strong> merupakan algoritma <em>ensemble learning</em>
+                            berbasis
+                            <em>bagging</em>
+                            yang membangun banyak pohon keputusan (<em>decision trees</em>) secara paralel pada
+                            subsampel acak
+                            data latih
+                            dan fitur, lalu menggabungkan prediksi melalui pemungutan suara mayoritas serta rata-rata
+                            probabilitas.
+                        </p>
+                        <ul class="stage-list small mb-0">
+                            <li><i class="bi bi-cpu"></i><span>Mampu menangkap interaksi non-linear antara jam
+                                    keberangkatan,
+                                    bulan, maskapai, dan rute bandara.</span></li>
+                            <li><i class="bi bi-cpu"></i><span>Lebih tahan terhadap <em>overfitting</em> dibanding satu
+                                    pohon
+                                    keputusan tunggal, serta menyediakan skor <em>Feature Importance</em>.</span></li>
+                            <li><i class="bi bi-cpu"></i><span>Dilatih menggunakan <code>class_weight="balanced"</code>
+                                    agar
+                                    sensitif terhadap kelas minoritas penerbangan terlambat.</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="panel-card h-100">
+                    <div class="panel-header">
+                        <div>
+                            <h3 class="panel-title">8 Fitur Pra-Keberangkatan</h3>
+                            <p class="panel-subtitle">Kontrak fitur bebas <em>data leakage</em></p>
+                        </div>
+                    </div>
+                    <div class="panel-body">
+                        <div class="row g-2">
+                            {% for feat in features %}
+                            <div class="col-sm-6">
+                                <div class="feature-chip">
+                                    <code>{{ feat }}</code>
+                                    <span>{{ feature_labels.get(feat, feat) }}</span>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tech Stack -->
+        <div class="panel-card">
+            <div class="panel-header">
+                <div>
+                    <h3 class="panel-title">Teknologi Pengembangan</h3>
+                    <p class="panel-subtitle">Arsitektur ringan dan siap produksi untuk Python 3.11</p>
+                </div>
+            </div>
+            <div class="panel-body">
+                <div class="row g-3">
+                    {% set tech_items = [
+                    ('bi-filetype-py', 'Python 3.11 & Flask', 'Backend web modular, routing REST/HTML, dan validasi
+                    server-side.'),
+                    ('bi-cpu', 'Scikit-learn & Joblib', 'Pipeline preprocessing, Random Forest Classifier, dan
+                    serialisasi
+                    model.'),
+                    ('bi-table', 'Pandas & NumPy', 'Pemrosesan chunk dataset flights.csv dan agregasi statistik
+                    historis.'),
+                    ('bi-database', 'SQLite 3', 'Penyimpanan lokal terstruktur dengan parameterized queries & ekspor
+                    CSV.'),
+                    ('bi-layout-wtf', 'Bootstrap 5 & CSS Custom', 'Desain responsif Modern Aviation Hybrid Theme untuk
+                    desktop &
+                    mobile.'),
+                    ('bi-graph-up', 'Chart.js 4', 'Visualisasi grafik interaktif untuk Dashboard, Analytics, dan Model
+                    Performance.')
+                    ] %}
+                    {% for icon, title, desc in tech_items %}
+                    <div class="col-md-6 col-lg-4">
+                        <div class="tech-card">
+                            <div class="tech-icon"><i class="bi {{ icon }}"></i></div>
+                            <div>
+                                <h4 class="tech-title">{{ title }}</h4>
+                                <p class="tech-desc mb-0">{{ desc }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endblock %}

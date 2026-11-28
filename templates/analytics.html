@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+{% block content %}
+
+{% if not analytics.available %}
+<div class="aviation-notice mb-4" role="status">
+    <div class="notice-icon"><i class="bi bi-bar-chart-steps"></i></div>
+    <div class="notice-body">
+        <h2 class="notice-heading">Data Analitik Historis Belum Tersedia</h2>
+        <p class="mb-0">
+            Seluruh grafik pada halaman ini menggunakan agregasi riil dari <code>data/flights.csv</code> (tahun 2015).
+            Jalankan skrip pemrosesan &amp; pelatihan pada <strong>Tahap 4</strong> untuk menghasilkan
+            <code>model/analytics.json</code>.
+        </p>
+    </div>
+</div>
+{% endif %}
+
+<!-- Ringkasan Dataset -->
+<section class="row g-3 mb-4">
+    <div class="col-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-header">
+                <span class="stat-label">Total Penerbangan Valid</span>
+                <span class="stat-icon icon-navy"><i class="bi bi-airplane"></i></span>
+            </div>
+            <div class="stat-value">{{ analytics.summary.total_flights | num if analytics.available else '—' }}</div>
+            <div class="stat-foot">Non-cancelled BTS US 2015</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-header">
+                <span class="stat-label">Rasio Tepat Waktu</span>
+                <span class="stat-icon icon-emerald"><i class="bi bi-check2-circle"></i></span>
+            </div>
+            <div class="stat-value text-emerald">{{ analytics.summary.on_time_rate | pct(1) if analytics.available else
+                '—' }}</div>
+            <div class="stat-foot">Keterlambatan &lt; 15 menit</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-header">
+                <span class="stat-label">Rasio Terlambat</span>
+                <span class="stat-icon icon-amber"><i class="bi bi-hourglass-split"></i></span>
+            </div>
+            <div class="stat-value text-amber">{{ analytics.summary.delay_rate | pct(1) if analytics.available else '—'
+                }}</div>
+            <div class="stat-foot">Keterlambatan &ge; 15 menit</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-header">
+                <span class="stat-label">Rata-rata Delay</span>
+                <span class="stat-icon icon-sky"><i class="bi bi-stopwatch"></i></span>
+            </div>
+            <div class="stat-value">
+                {% if analytics.available and analytics.summary.avg_departure_delay is defined %}
+                {{ "%.1f" | format(analytics.summary.avg_departure_delay) }} mnt
+                {% else %}
+                —
+                {% endif %}
+            </div>
+            <div class="stat-foot">Rata-rata <code>DEPARTURE_DELAY</code></div>
+        </div>
+    </div>
+</section>
+
+<!-- Baris Grafik 1: Distribusi & Bulanan -->
+<section class="row g-4 mb-4">
+    <div class="col-lg-4">
+        <div class="panel-card h-100">
+            <div class="panel-header">
+                <div>
+                    <h3 class="panel-title">Proporsi Tepat Waktu vs Terlambat</h3>
+                    <p class="panel-subtitle">Distribusi kelas target keseluruhan</p>
+                </div>
+            </div>
+            <div class="panel-body">
+                {% if analytics.available and analytics.summary.total_flights %}
+                <div class="chart-wrap chart-wrap-sm"><canvas id="analyticsDistChart"></canvas></div>
+                {% else %}
+                <div class="empty-panel"><i class="bi bi-pie-chart"></i>
+                    <h4>Menunggu analytics.json</h4>
+                    <p class="mb-0">Distribusi aktual akan tampil otomatis setelah Tahap 4.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="panel-card h-100">
+            <div class="panel-header">
+                <div>
+                    <h3 class="panel-title">Keterlambatan Berdasarkan Bulan</h3>
+                    <p class="panel-subtitle">Persentase penerbangan terlambat (Januari–Desember 2015)</p>
+                </div>
+            </div>
+            <div class="panel-body">
+                {% if analytics.available and analytics.by_month %}
+                <div class="chart-wrap"><canvas id="analyticsMonthChart"></canvas></div>
+                {% else %}
+                <div class="empty-panel"><i class="bi bi-bar-chart"></i>
+                    <h4>Menunggu analytics.json</h4>
+                    <p class="mb-0">Tren bulanan aktual akan tampil otomatis setelah Tahap 4.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Baris Grafik 2: Hari & Jam Keberangkatan -->
+<section class="row g-4 mb-4">
+    <div class="col-lg-5">
+        <div class="panel-card h-100">
+            <div class="panel-header">
+                <div>
+                    <h3 class="panel-title">Keterlambatan per Hari</h3>
+                    <p class="panel-subtitle">Perbandingan tingkat keterlambatan Senin–Minggu</p>
+                </div>
+            </div>
+            <div class="panel-body">
+                {% if analytics.available and analytics.by_day %}
+                <div class="chart-wrap"><canvas id="analyticsDayChart"></canvas></div>
+                {% else %}
+                <div class="empty-panel"><i class="bi bi-calendar-week"></i>
+                    <h4>Menunggu analytics.json</h4>
+                    <p class="mb-0">Agregasi harian akan tampil otomatis setelah Tahap 4.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="panel-card h-100">
+            <div class="panel-header">
+                <div>
+                    <h3 class="panel-title">Pola Keterlambatan per Jam Keberangkatan</h3>
+                    <p class="panel-subtitle">Efek akumulasi keterlambatan dari pagi hingga malam (00:00–23:00)</p>
+                </div>
+            </div>
+            <div class="panel-body">
+                {% if analytics.available and analytics.by_hour %}
+                <div class="chart-wrap"><canvas id="analyticsHourChart"></canvas></div>
+                {% else %}
+                <div class="empty-panel"><i class="bi bi-graph-up"></i>
+                    <h4>Menunggu analytics.json</h4>
+                    <p class="mb-0">Pola per jam akan tampil otomatis setelah Tahap 4.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Baris Grafik 3: Maskapai & Bandara -->
+<section class="row g-4">
+    <div class="col-lg-6">
+        <div class="panel-card h-100">
+            <div class="panel-header">
+                <div>
+                    <h3 class="panel-title">Perbandingan Keterlambatan per Maskapai</h3>
+                    <p class="panel-subtitle">Persentase penerbangan terlambat pada setiap maskapai</p>
+                </div>
+            </div>
+            <div class="panel-body">
+                {% if analytics.available and analytics.by_airline %}
+                <div class="chart-wrap chart-wrap-lg"><canvas id="analyticsAirlineChart"></canvas></div>
+                {% else %}
+                <div class="empty-panel"><i class="bi bi-building"></i>
+                    <h4>Menunggu analytics.json</h4>
+                    <p class="mb-0">Statistik maskapai akan tampil otomatis setelah Tahap 4.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="panel-card h-100">
+            <div class="panel-header">
+                <div>
+                    <h3 class="panel-title">Top 10 Bandara Asal dengan Delay Tertinggi</h3>
+                    <p class="panel-subtitle">Bandara sibuk dengan persentase keterlambatan keberangkatan tertinggi</p>
+                </div>
+            </div>
+            <div class="panel-body">
+                {% if analytics.available and analytics.top_origins %}
+                <div class="chart-wrap chart-wrap-lg"><canvas id="analyticsAirportChart"></canvas></div>
+                {% else %}
+                <div class="empty-panel"><i class="bi bi-geo-alt"></i>
+                    <h4>Menunggu analytics.json</h4>
+                    <p class="mb-0">Statistik bandara asal akan tampil otomatis setelah Tahap 4.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<script id="analytics-chart-data" type="application/json">{{ chart_payload | tojson }}</script>
+{% endblock %}

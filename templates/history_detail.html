@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="mb-3">
+    <a href="{{ url_for('history') }}" class="btn btn-outline-navy btn-sm">
+        <i class="bi bi-arrow-left me-1"></i> Kembali ke Riwayat
+    </a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="panel-card">
+            <div class="panel-header">
+                <div>
+                    <h2 class="panel-title">Detail Prediksi #{{ record.id }}</h2>
+                    <p class="panel-subtitle">Tersimpan pada {{ record.created_at }}</p>
+                </div>
+                <span
+                    class="status-pill {{ 'pill-warning' if record.prediction_result == 'Delayed' else 'pill-success' }}">
+                    {{ record.prediction_result }}
+                </span>
+            </div>
+
+            <div class="panel-body">
+                <div class="route-banner mb-4">
+                    <div class="route-node">
+                        <span class="route-code">{{ record.origin }}</span>
+                        <span class="route-caption">Bandara Asal</span>
+                    </div>
+                    <div class="route-line">
+                        <span class="route-airline">{{ record.airline }}</span>
+                        <i class="bi bi-airplane-fill"></i>
+                    </div>
+                    <div class="route-node text-end">
+                        <span class="route-code">{{ record.destination }}</span>
+                        <span class="route-caption">Bandara Tujuan</span>
+                    </div>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <h3 class="detail-group-title">Informasi Penerbangan</h3>
+                        <dl class="info-list mb-0">
+                            <div class="info-row">
+                                <dt>Maskapai</dt>
+                                <dd>{{ record.airline }}</dd>
+                            </div>
+                            <div class="info-row">
+                                <dt>Bandara Asal</dt>
+                                <dd>{{ record.origin }}</dd>
+                            </div>
+                            <div class="info-row">
+                                <dt>Bandara Tujuan</dt>
+                                <dd>{{ record.destination }}</dd>
+                            </div>
+                            <div class="info-row">
+                                <dt>Jarak</dt>
+                                <dd>{{ record.distance | num }} mil</dd>
+                            </div>
+                        </dl>
+                    </div>
+
+                    <div class="col-md-6">
+                        <h3 class="detail-group-title">Informasi Jadwal</h3>
+                        <dl class="info-list mb-0">
+                            <div class="info-row">
+                                <dt>Tanggal Berangkat</dt>
+                                <dd>{{ record.departure_date }}</dd>
+                            </div>
+                            <div class="info-row">
+                                <dt>Jam Terjadwal</dt>
+                                <dd>{{ record.departure_time }}</dd>
+                            </div>
+                            <div class="info-row">
+                                <dt>Durasi Terjadwal</dt>
+                                <dd>{{ record.scheduled_time | num }} menit</dd>
+                            </div>
+                            <div class="info-row">
+                                <dt>Versi Model</dt>
+                                <dd>{{ record.model_version | show }}</dd>
+                            </div>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="panel-card">
+            <div class="panel-header">
+                <div>
+                    <h3 class="panel-title">Skor Probabilitas</h3>
+                    <p class="panel-subtitle">Output probabilitas kelas Random Forest</p>
+                </div>
+            </div>
+            <div class="panel-body">
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="small fw-semibold">Probabilitas Terlambat</span>
+                        <span class="fw-bold">{{ record.prediction_probability | pct(2) }}</span>
+                    </div>
+                    <div class="progress aviation-progress">
+                        <div class="progress-bar {{ 'bg-amber' if record.prediction_result == 'Delayed' else 'bg-emerald' }}"
+                            style="width: {{ (record.prediction_probability * 100) | round(1) }}%"></div>
+                    </div>
+                </div>
+
+                <form method="post" action="{{ url_for('history_delete', record_id=record.id) }}"
+                    onsubmit="return confirm('Hapus permanen riwayat prediksi #{{ record.id }}?');">
+                    <button type="submit" class="btn btn-outline-danger w-100">
+                        <i class="bi bi-trash me-1"></i> Hapus Riwayat Ini
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

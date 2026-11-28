@@ -1,0 +1,4 @@
+{
+  "AIRLINE": [{"code": "KODE", "name": "Nama maskapai"}],
+  "AIRPORT": [{"code": "KODE", "name": "Nama bandara"}]
+}

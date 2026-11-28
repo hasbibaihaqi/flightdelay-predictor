@@ -1,0 +1,16 @@
+{% if not model_status.ready %}
+<div class="aviation-notice mb-4" role="status">
+  <div class="notice-icon">
+    <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+  </div>
+  <div class="notice-body">
+    <h2 class="notice-heading">Model Belum Tersedia</h2>
+    <p class="mb-1">{{ model_status.message }}</p>
+    <p class="mb-0 notice-sub">
+      Aplikasi tidak menampilkan metrik atau prediksi simulasi.
+      Jalankan notebook Google Colab untuk menghasilkan berkas di folder
+      <code>model/</code> dan <code>static/img/</code>.
+    </p>
+  </div>
+</div>
+{% endif %}

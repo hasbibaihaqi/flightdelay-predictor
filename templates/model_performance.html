@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+{% block content %}
+{% include "_notice.html" %}
+
+<!-- Kartu Spesifikasi Model & Split -->
+<section class="row g-3 mb-4">
+    <div class="col-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-header">
+                <span class="stat-label">Algoritma Utama</span>
+                <span class="stat-icon icon-navy"><i class="bi bi-diagram-3"></i></span>
+            </div>
+            <div class="stat-value stat-value-sm">Random Forest</div>
+            <div class="stat-foot">
+                {% if metrics.available and metrics.model.n_estimators %}
+                {{ metrics.model.n_estimators }} trees &bull; max_depth={{ metrics.model.max_depth | show }}
+                {% else %}
+                Binary Classifier
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-header">
+                <span class="stat-label">Jumlah Fitur Input</span>
+                <span class="stat-icon icon-sky"><i class="bi bi-sliders"></i></span>
+            </div>
+            <div class="stat-value">{{ feature_count }}</div>
+            <div class="stat-foot">Fitur pra-keberangkatan</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-header">
+                <span class="stat-label">Data Latih (Train)</span>
+                <span class="stat-icon icon-emerald"><i class="bi bi-layers"></i></span>
+            </div>
+            <div class="stat-value">{{ metrics.split.train_rows | num if metrics.available else '—' }}</div>
+            <div class="stat-foot">Stratified split (80%)</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-header">
+                <span class="stat-label">Data Uji (Test)</span>
+                <span class="stat-icon icon-amber"><i class="bi bi-clipboard-data"></i></span>
+            </div>
+            <div class="stat-value">{{ metrics.split.test_rows | num if metrics.available else '—' }}</div>
+            <div class="stat-foot">Stratified split (20%)</div>
+        </div>
+    </div>
+</section>
+
+<!-- Metrik Evaluasi & Confusion Matrix -->
+<section class="row g-4 mb-4">
+    <div class="col-lg-7">
+        <div class="panel-card h-100">
+            <div class="panel-header">
+                <div>
+                    <h2 class="panel-title">Metrik Evaluasi Model (Train vs Test)</h2>
+                    <p class="panel-subtitle">Nilai aktual hasil evaluasi tanpa simulasi dari
+                        <code>model/metrics.json</code></p>
+                </div>
+                {% if metrics.generated_at %}
+                <span class="badge-soft-blue">Dilatih: {{ metrics.generated_at }}</span>
+                {% endif %}
+            </div>
+
+            <div class="panel-body">
+                {% if metrics.available %}
+                <div class="table-responsive">
+                    <table class="table aviation-table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Metrik Evaluasi</th>
+                                <th>Data Latih (Train)</th>
+                                <th>Data Uji (Test)</th>
+                                <th style="width: 34%;">Visualisasi Test</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for label, key in metric_rows %}
+                            {% set train_val = metrics.train.get(key) %}
+                            {% set test_val = metrics.test.get(key) %}
+                            <tr>
+                                <td class="fw-semibold">{{ label }}</td>
+                                <td>{{ train_val | pct }}</td>
+                                <td class="fw-bold text-navy">{{ test_val | pct }}</td>
+                                <td>
+                                    {% if test_val is number %}
+                                    <div class="progress aviation-progress">
+                                        <div class="progress-bar bg-sky"
+                                            style="width: {{ (test_val * 100) | round(1) }}%"></div>
+                                    </div>
+                                    {% else %}
+                                    —
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-panel">
+                    <i class="bi bi-speedometer"></i>
+                    <h4>Metrik Evaluasi Belum Tersedia</h4>
+                    <p class="mb-0">Tabel evaluasi akan terisi otomatis dari <code>model/metrics.json</code> setelah
+                        training Random Forest dijalankan pada Tahap 4.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="panel-card h-100">
+            <div class="panel-header">
+                <div>
+                    <h2 class="panel-title">Confusion Matrix (Data Uji)</h2>
+                    <p class="panel-subtitle">Perbandingan label aktual vs prediksi</p>
+                </div>
+            </div>
+
+            <div class="panel-body">
+                {% if metrics.available and metrics.confusion_matrix and metrics.confusion_matrix | length == 2 %}
+                {% set tn = metrics.confusion_matrix[0][0] %}
+                {% set fp = metrics.confusion_matrix[0][1] %}
+                {% set fn = metrics.confusion_matrix[1][0] %}
+                {% set tp = metrics.confusion_matrix[1][1] %}
+                <div class="cm-grid">
+                    <div class="cm-corner"></div>
+                    <div class="cm-header">Prediksi: On-Time</div>
+                    <div class="cm-header">Prediksi: Delayed</div>
+
+                    <div class="cm-side">Aktual: On-Time</div>
+                    <div class="cm-cell cm-good">
+                        <span class="cm-tag">True Negative (TN)</span>
+                        <span class="cm-val">{{ tn | num }}</span>
+                    </div>
+                    <div class="cm-cell cm-warn">
+                        <span class="cm-tag">False Positive (FP)</span>
+                        <span class="cm-val">{{ fp | num }}</span>
+                    </div>
+
+                    <div class="cm-side">Aktual: Delayed</div>
+                    <div class="cm-cell cm-warn">
+                        <span class="cm-tag">False Negative (FN)</span>
+                        <span class="cm-val">{{ fn | num }}</span>
+                    </div>
+                    <div class="cm-cell cm-good">
+                        <span class="cm-tag">True Positive (TP)</span>
+                        <span class="cm-val">{{ tp | num }}</span>
+                    </div>
+                </div>
+                {% else %}
+                <div class="empty-panel">
+                    <i class="bi bi-grid-3x3"></i>
+                    <h4>Confusion Matrix Belum Tersedia</h4>
+                    <p class="mb-0">Matriks klasifikasi (TN, FP, FN, TP) akan muncul otomatis setelah model dievaluasi
+                        pada Tahap 4.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Feature Importance & Pipeline Summary -->
+<section class="row g-4">
+    <div class="col-lg-7">
+        <div class="panel-card h-100">
+            <div class="panel-header">
+                <div>
+                    <h2 class="panel-title">Feature Importance</h2>
+                    <p class="panel-subtitle">Kontribusi relatif setiap fitur pra-keberangkatan terhadap keputusan
+                        Random Forest</p>
+                </div>
+            </div>
+            <div class="panel-body">
+                {% if feature_importance %}
+                <div class="chart-wrap"><canvas id="featureImportanceChart"></canvas></div>
+                {% else %}
+                <div class="empty-panel">
+                    <i class="bi bi-bar-chart-line"></i>
+                    <h4>Feature Importance Belum Tersedia</h4>
+                    <p class="mb-0">Grafik ini membaca langsung <code>model/feature_importance.csv</code> hasil
+                        pelatihan pada Tahap 4.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="panel-card h-100">
+            <div class="panel-header">
+                <div>
+                    <h2 class="panel-title">Ringkasan Pipeline Preprocessing</h2>
+                    <p class="panel-subtitle">Arsitektur Scikit-learn <code>ColumnTransformer</code> +
+                        <code>Pipeline</code></p>
+                </div>
+            </div>
+            <div class="panel-body">
+                {% if metrics.preprocessing %}
+                <ul class="stage-list mb-0">
+                    {% for step in metrics.preprocessing %}
+                    <li><i class="bi bi-check2-circle"></i><span>{{ step }}</span></li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <ul class="stage-list small mb-0">
+                    <li><i class="bi bi-check2-circle"></i><span>Menghapus penerbangan berstatus
+                            <code>CANCELLED == 1</code> dan target <code>DEPARTURE_DELAY</code> kosong.</span></li>
+                    <li><i class="bi bi-check2-circle"></i><span>Membersihkan anomali kode bandara numerik (5 digit)
+                            pada bulan Oktober 2015 agar seluruh kode berupa IATA 3 huruf.</span></li>
+                    <li><i class="bi bi-check2-circle"></i><span>Membentuk target biner
+                            <code>IS_DELAYED = (DEPARTURE_DELAY &ge; 15)</code>.</span></li>
+                    <li><i class="bi bi-check2-circle"></i><span>Imputasi median + standar pada fitur numerik;
+                            <code>OrdinalEncoder</code> / <code>OneHotEncoder</code> aman terhadap kategori baru pada
+                            fitur kategorikal.</span></li>
+                    <li><i class="bi bi-check2-circle"></i><span>Seluruh transformasi dibungkus dalam satu
+                            <code>Pipeline</code> yang di-fit hanya pada data latih untuk mencegah <em>data
+                                leakage</em>.</span></li>
+                </ul>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<script id="fi-chart-data" type="application/json">{{ fi_payload | tojson }}</script>
+{% endblock %}

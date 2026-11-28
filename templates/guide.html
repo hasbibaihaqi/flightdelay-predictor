@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Panduan | {{ app_name }}{% endblock %}
+{% block content %}
+
+<div class="panel-card mb-4">
+  <div class="panel-header">
+    <div>
+      <h2 class="panel-title">Cara Menggunakan Aplikasi</h2>
+      <p class="panel-subtitle">Langkah dari melatih model di Colab hingga memprediksi di aplikasi</p>
+    </div>
+  </div>
+  <div class="panel-body">
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <h3 class="panel-title mb-3">① Latih Model di Google Colab</h3>
+        <ol class="steps">
+          <li>Buka notebook <code>notebooks/</code> di Google Colab.</li>
+          <li>Pastikan dataset <code>data/flights.csv</code> tersedia (upload atau mount Drive).</li>
+          <li>Jalankan seluruh sel — notebook akan menghasilkan berkas di bawah ini.</li>
+          <li>Unduh berkas hasil dan letakkan di folder yang sesuai.</li>
+        </ol>
+
+        <h3 class="panel-title mt-4 mb-3">② Berkas yang Harus Dihasilkan Colab</h3>
+        <div class="table-responsive">
+          <table class="table aviation-table align-middle small mb-0">
+            <thead><tr><th>Berkas</th><th>Isi</th></tr></thead>
+            <tbody>
+              <tr><td><code>model/model_ml.pkl</code></td><td>Pipeline scikit-learn (encoding + RandomForestClassifier)</td></tr>
+              <tr><td><code>model/categories.json</code></td><td>Daftar maskapai dan bandara dari data latih</td></tr>
+              <tr><td><code>model/metrics.json</code></td><td>Hasil evaluasi (accuracy, precision, recall, f1, roc_auc)</td></tr>
+              <tr><td><code>model/feature_importance.csv</code></td><td>Kolom <code>feature</code> dan <code>importance</code></td></tr>
+              <tr><td><code>static/img/confusion_matrix.png</code></td><td>Confusion matrix data uji</td></tr>
+              <tr><td><code>static/img/feature_importance.png</code></td><td>Grafik feature importance</td></tr>
+              <tr><td><code>static/img/class_distribution.png</code></td><td>Distribusi kelas target</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <h3 class="panel-title mb-3">③ Jalankan Aplikasi Flask</h3>
+        <ol class="steps">
+          <li>Buat virtual environment: <code>python -m venv .venv</code></li>
+          <li>Aktifkan: <code>.venv\Scripts\activate</code> (Windows) atau <code>source .venv/bin/activate</code> (Mac/Linux)</li>
+          <li>Instal dependensi: <code>pip install -r requirements.txt</code></li>
+          <li>Jalankan: <code>python app.py</code></li>
+          <li>Buka browser ke <code>http://localhost:5000</code></li>
+        </ol>
+
+        <h3 class="panel-title mt-4 mb-3">④ Lakukan Prediksi</h3>
+        <ol class="steps">
+          <li>Buka halaman <a href="{{ url_for('predict') }}">Prediksi</a>.</li>
+          <li>Pilih maskapai, bandara asal, dan bandara tujuan dari dropdown.</li>
+          <li>Isi tanggal keberangkatan (menentukan MONTH dan DAY_OF_WEEK).</li>
+          <li>Isi jam berangkat terjadwal (menentukan SCHEDULED_HOUR).</li>
+          <li>Isi jarak (mil) dan durasi terjadwal (menit).</li>
+          <li>Klik <strong>Prediksi</strong> — hasil tampil di samping form.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="panel-card h-100">
+      <div class="panel-header">
+        <div>
+          <h3 class="panel-title">Aturan Penting — Kontrak Fitur</h3>
+          <p class="panel-subtitle">Wajib dipatuhi agar model dan aplikasi cocok</p>
+        </div>
+      </div>
+      <div class="panel-body">
+        <ul class="stage-list mb-0">
+          <li><i class="bi bi-shield-check"></i><span>Urutan 8 kolom di Colab harus <strong>sama persis</strong> dengan daftar <code>FEATURES</code> di <code>app.py</code>.</span></li>
+          <li><i class="bi bi-shield-check"></i><span>Latih model dari <strong>DataFrame</strong> (bukan array NumPy) agar nama kolom tersimpan di <code>feature_names_in_</code>.</span></li>
+          <li><i class="bi bi-shield-check"></i><span>Versi <code>scikit-learn</code> di Colab dan <code>requirements.txt</code> harus <strong>identik</strong>.</span></li>
+          <li><i class="bi bi-shield-check"></i><span><code>DAY_OF_WEEK</code> di Colab harus memakai skala yang sama dengan aplikasi: <strong>Senin=1, Minggu=7</strong> (Python <code>isoweekday()</code>).</span></li>
+          <li><i class="bi bi-shield-check"></i><span>Kelas target: <strong>1 = Terlambat</strong>, <strong>0 = Tepat Waktu</strong>.</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="panel-card h-100">
+      <div class="panel-header">
+        <div>
+          <h3 class="panel-title">Catatan Keterbatasan Model</h3>
+          <p class="panel-subtitle">Baca sebelum menginterpretasikan hasil prediksi</p>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="aviation-notice mb-3" role="note">
+          <div class="notice-icon"><i class="bi bi-info-circle-fill"></i></div>
+          <div class="notice-body">
+            <p class="mb-0">
+              Model dilatih dari <strong>penerbangan domestik AS tahun 2015</strong>, tanpa data cuaca.
+              Hasilnya <strong>tidak berlaku untuk rute di Indonesia</strong> dan bukan pengganti informasi
+              resmi maskapai.
+            </p>
+          </div>
+        </div>
+        <ul class="stage-list small mb-0">
+          <li><i class="bi bi-exclamation-triangle"></i><span>Tidak mempertimbangkan kondisi cuaca, kerumunan bandara real-time, atau gangguan operasional mendadak.</span></li>
+          <li><i class="bi bi-exclamation-triangle"></i><span>Distribusi data 2015 mungkin berbeda dengan kondisi penerbangan saat ini.</span></li>
+          <li><i class="bi bi-exclamation-triangle"></i><span>Probabilitas yang dihasilkan adalah estimasi — bukan kepastian keterlambatan.</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

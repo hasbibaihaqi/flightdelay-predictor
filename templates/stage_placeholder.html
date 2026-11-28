@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+{% include "_notice.html" %}
+
+<div class="panel-card">
+    <div class="panel-header">
+        <div>
+            <h2 class="panel-title">{{ page_title }}</h2>
+            <p class="panel-subtitle">{{ page_subtitle }}</p>
+        </div>
+        <span class="badge-soft-blue">Jadwal: {{ target_stage }}</span>
+    </div>
+    <div class="panel-body">
+        <p class="mb-3">
+            Halaman ini sudah terhubung dengan sistem routing dan navigasi <strong>{{ app_name }}</strong>.
+            Implementasi penuh akan dikerjakan pada <strong>{{ target_stage }}</strong> dengan komponen berikut:
+        </p>
+        <ul class="stage-list mb-4">
+            {% for item in planned_features %}
+            <li><i class="bi bi-check2-circle"></i> <span>{{ item }}</span></li>
+            {% endfor %}
+        </ul>
+        <a href="{{ url_for('index') }}" class="btn btn-outline-navy btn-sm">
+            <i class="bi bi-arrow-left me-1"></i> Kembali ke Dashboard
+        </a>
+    </div>
+</div>
+{% endblock %}

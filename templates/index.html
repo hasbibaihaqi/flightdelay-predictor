@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+{% block title %}Beranda | {{ app_name }}{% endblock %}
+{% block content %}
+{% include "_notice.html" %}
+
+{# ---- Welcome banner ---- #}
+<section class="welcome-banner mb-4">
+  <div class="row align-items-center g-4">
+    <div class="col-lg-8">
+      <span class="welcome-badge">
+        <i class="bi bi-broadcast"></i> Aviation Analytics &amp; ML Decision Support
+      </span>
+      <h2 class="welcome-title mt-2">Selamat datang di {{ app_name }}</h2>
+      <p class="welcome-desc mb-0">
+        Sistem prediksi keterlambatan keberangkatan penerbangan (≥ 15 menit) berbasis algoritma
+        <strong>Random Forest Classifier</strong> yang dilatih menggunakan informasi pra-keberangkatan
+        dari dataset historis penerbangan domestik AS tahun 2015.
+      </p>
+    </div>
+    <div class="col-lg-4 text-lg-end">
+      <a href="{{ url_for('predict') }}" class="btn btn-sky btn-lg px-4">
+        <i class="bi bi-airplane-engines me-2"></i>Mulai Prediksi
+      </a>
+    </div>
+  </div>
+</section>
+
+{# ---- KPI cards ---- #}
+<section class="row g-3 mb-4" aria-label="Statistik utama">
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-header">
+        <span class="stat-label">Algoritma</span>
+        <span class="stat-icon icon-navy"><i class="bi bi-diagram-3"></i></span>
+      </div>
+      <div class="stat-value stat-value-sm">Random Forest</div>
+      <div class="stat-foot">Binary Classifier — BTS 2015</div>
+    </div>
+  </div>
+
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-header">
+        <span class="stat-label">Jumlah Fitur</span>
+        <span class="stat-icon icon-sky"><i class="bi bi-sliders"></i></span>
+      </div>
+      <div class="stat-value">{{ feature_count }}</div>
+      <div class="stat-foot">Fitur pra-keberangkatan</div>
+    </div>
+  </div>
+
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-header">
+        <span class="stat-label">Accuracy (Test)</span>
+        <span class="stat-icon icon-emerald"><i class="bi bi-graph-up"></i></span>
+      </div>
+      <div class="stat-value text-emerald">
+        {{ metrics.test.accuracy | pct(1) if metrics.available else '—' }}
+      </div>
+      <div class="stat-foot">{{ 'Dari model/metrics.json' if metrics.available else 'Menunggu hasil Colab' }}</div>
+    </div>
+  </div>
+
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-header">
+        <span class="stat-label">ROC-AUC (Test)</span>
+        <span class="stat-icon icon-amber"><i class="bi bi-activity"></i></span>
+      </div>
+      <div class="stat-value">
+        {{ metrics.test.roc_auc | pct(1) if metrics.available else '—' }}
+      </div>
+      <div class="stat-foot">{{ 'Dari model/metrics.json' if metrics.available else 'Menunggu hasil Colab' }}</div>
+    </div>
+  </div>
+</section>
+
+{# ---- Model info + metrik ---- #}
+<section class="row g-4 mb-4">
+  <div class="col-lg-5">
+    <div class="panel-card h-100">
+      <div class="panel-header">
+        <div>
+          <h3 class="panel-title">Status Model Machine Learning</h3>
+          <p class="panel-subtitle">Spesifikasi pipeline pelatihan</p>
+        </div>
+        <a href="{{ url_for('model_page') }}" class="panel-link">Detail <i class="bi bi-arrow-right"></i></a>
+      </div>
+      <div class="panel-body">
+        <dl class="info-list mb-0">
+          <div class="info-row">
+            <dt>Algoritma</dt>
+            <dd>Random Forest Classifier</dd>
+          </div>
+          <div class="info-row">
+            <dt>Jenis Tugas</dt>
+            <dd>Klasifikasi Biner</dd>
+          </div>
+          <div class="info-row">
+            <dt>Target</dt>
+            <dd><code>DEPARTURE_DELAY ≥ 15</code> menit</dd>
+          </div>
+          <div class="info-row">
+            <dt>Jumlah Fitur</dt>
+            <dd>{{ feature_count }} fitur pra-keberangkatan</dd>
+          </div>
+          <div class="info-row">
+            <dt>F1-Score (Test)</dt>
+            <dd>{{ metrics.test.f1 | pct if metrics.available else '—' }}</dd>
+          </div>
+          <div class="info-row">
+            <dt>Status Pipeline</dt>
+            <dd>
+              <span class="status-pill {{ 'pill-success' if model_status.ready else 'pill-warning' }}">
+                <i class="bi {{ 'bi-check-circle-fill' if model_status.ready else 'bi-exclamation-triangle-fill' }}"></i>
+                {{ 'Siap Digunakan' if model_status.ready else 'Model Belum Tersedia' }}
+              </span>
+            </dd>
+          </div>
+          {% if metrics.available and metrics.model %}
+          <div class="info-row">
+            <dt>n_estimators</dt>
+            <dd>{{ metrics.model.n_estimators | show }}</dd>
+          </div>
+          <div class="info-row">
+            <dt>max_depth</dt>
+            <dd>{{ metrics.model.max_depth | show }}</dd>
+          </div>
+          {% endif %}
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="panel-card h-100">
+      <div class="panel-header">
+        <div>
+          <h3 class="panel-title">Perbandingan Metrik Train vs Test</h3>
+          <p class="panel-subtitle">Nilai aktual dari <code>model/metrics.json</code></p>
+        </div>
+        <a href="{{ url_for('evaluation') }}" class="panel-link">Evaluasi Lengkap <i class="bi bi-arrow-right"></i></a>
+      </div>
+      <div class="panel-body">
+        {% if metrics.available %}
+        <div class="table-responsive">
+          <table class="table aviation-table align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Metrik</th>
+                <th>Train</th>
+                <th>Test</th>
+                <th style="width:35%">Visualisasi</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for label, key in metric_rows %}
+              {% set te = metrics.test.get(key) %}
+              <tr>
+                <td class="fw-semibold">{{ label }}</td>
+                <td>{{ metrics.train.get(key) | pct }}</td>
+                <td class="fw-bold text-navy">{{ te | pct }}</td>
+                <td>
+                  {% if te is not none and te is number %}
+                  <div class="progress aviation-progress">
+                    <div class="progress-bar bg-sky" style="width:{{ (te * 100) | round(1) }}%"></div>
+                  </div>
+                  {% else %}—{% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="empty-panel">
+          <i class="bi bi-speedometer"></i>
+          <h4>Metrik Belum Tersedia</h4>
+          <p class="mb-0">Metrik akan tampil otomatis dari <code>model/metrics.json</code> setelah notebook Colab dieksekusi.</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ---- Quick links ---- #}
+<section class="row g-3">
+  {% set cards = [
+    ('predict',    'bi-airplane-engines', 'Flight Prediction', 'Prediksi risiko keterlambatan dari 8 fitur pra-keberangkatan'),
+    ('evaluation', 'bi-speedometer',      'Evaluasi Model',     'Lihat confusion matrix, feature importance, dan grafik Colab'),
+    ('dataset',    'bi-database',         'Dataset',            'Informasi sumber data BTS US Flights 2015'),
+    ('guide',      'bi-book',             'Panduan',            'Cara melatih model di Colab dan menjalankan aplikasi'),
+  ] %}
+  {% for endpoint, icon, title, desc in cards %}
+  <div class="col-sm-6 col-xl-3">
+    <a href="{{ url_for(endpoint) }}" class="text-decoration-none">
+      <div class="stat-card" style="transition:.15s">
+        <div class="stat-header">
+          <span class="stat-label">{{ title }}</span>
+          <span class="stat-icon icon-sky"><i class="bi {{ icon }}"></i></span>
+        </div>
+        <p class="stat-foot mb-0">{{ desc }}</p>
+      </div>
+    </a>
+  </div>
+  {% endfor %}
+</section>
+{% endblock %}

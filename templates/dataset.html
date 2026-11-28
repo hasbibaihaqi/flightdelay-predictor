@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Dataset | {{ app_name }}{% endblock %}
+{% block content %}
+{% include "_notice.html" %}
+
+<div class="panel-card mb-4">
+  <div class="panel-header">
+    <div>
+      <h2 class="panel-title">Dataset Penerbangan Domestik AS 2015</h2>
+      <p class="panel-subtitle">Bureau of Transportation Statistics (BTS) — data historis nyata</p>
+    </div>
+    <span class="badge-soft-blue">BTS US Flights 2015</span>
+  </div>
+  <div class="panel-body">
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <h3 class="panel-title mb-3">Sumber Data</h3>
+        <dl class="info-list mb-0">
+          <div class="info-row">
+            <dt>Sumber</dt>
+            <dd>US DOT Bureau of Transportation Statistics</dd>
+          </div>
+          <div class="info-row">
+            <dt>Tahun</dt>
+            <dd>2015 (penerbangan domestik)</dd>
+          </div>
+          <div class="info-row">
+            <dt>Berkas utama</dt>
+            <dd><code>data/flights.csv</code></dd>
+          </div>
+          <div class="info-row">
+            <dt>Referensi maskapai</dt>
+            <dd><code>data/airlines.csv</code></dd>
+          </div>
+          <div class="info-row">
+            <dt>Referensi bandara</dt>
+            <dd><code>data/airports.csv</code></dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="col-lg-6">
+        <h3 class="panel-title mb-3">Definisi Target</h3>
+        <p>
+          Penerbangan dianggap <strong>Terlambat (kelas&nbsp;1)</strong> jika
+          <code>DEPARTURE_DELAY</code> bernilai <strong>15 menit atau lebih</strong>.
+          BTS memakai batas yang sama untuk menyebut penerbangan terlambat.
+          Selain itu termasuk <strong>Tepat Waktu (kelas&nbsp;0)</strong>.
+        </p>
+        <p class="mb-0">
+          Penerbangan yang dibatalkan (<code>CANCELLED == 1</code>) dan yang
+          kolom <code>DEPARTURE_DELAY</code>-nya kosong dibuang sebelum pelatihan.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="panel-card h-100">
+      <div class="panel-header">
+        <div>
+          <h3 class="panel-title">8 Fitur Pra-Keberangkatan</h3>
+          <p class="panel-subtitle">Kontrak fitur bebas <em>data leakage</em></p>
+        </div>
+      </div>
+      <div class="panel-body">
+        {% if metrics.features %}
+        <ul class="stage-list mb-0">
+          {% for f in metrics.features %}
+          <li><i class="bi bi-check2-circle"></i><span><code>{{ f }}</code></span></li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="text-muted mb-3 small">
+          Daftar final dicatat di <code>model/metrics.json</code> setelah pelatihan di Colab selesai.
+          Daftar rancangan awal:
+        </p>
+        <ul class="stage-list mb-0">
+          <li><i class="bi bi-check2-circle"></i><span><code>MONTH</code> — Bulan keberangkatan</span></li>
+          <li><i class="bi bi-check2-circle"></i><span><code>DAY_OF_WEEK</code> — Hari dalam seminggu (Senin=1 … Minggu=7)</span></li>
+          <li><i class="bi bi-check2-circle"></i><span><code>AIRLINE</code> — Kode maskapai IATA</span></li>
+          <li><i class="bi bi-check2-circle"></i><span><code>ORIGIN_AIRPORT</code> — Kode bandara asal</span></li>
+          <li><i class="bi bi-check2-circle"></i><span><code>DESTINATION_AIRPORT</code> — Kode bandara tujuan</span></li>
+          <li><i class="bi bi-check2-circle"></i><span><code>SCHEDULED_HOUR</code> — Jam keberangkatan terjadwal (0–23)</span></li>
+          <li><i class="bi bi-check2-circle"></i><span><code>SCHEDULED_TIME</code> — Durasi terjadwal (menit)</span></li>
+          <li><i class="bi bi-check2-circle"></i><span><code>DISTANCE</code> — Jarak rute (mil)</span></li>
+        </ul>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="panel-card h-100">
+      <div class="panel-header">
+        <div>
+          <h3 class="panel-title">Kolom yang Dibuang (Anti Data Leakage)</h3>
+          <p class="panel-subtitle">Data yang tidak tersedia sebelum pesawat lepas landas</p>
+        </div>
+      </div>
+      <div class="panel-body">
+        <p class="small text-muted mb-3">
+          Agar prediksi valid digunakan <strong>sebelum pesawat lepas landas</strong>,
+          kolom pasca-keberangkatan berikut sengaja dibuang:
+        </p>
+        <ul class="stage-list small mb-0">
+          <li><i class="bi bi-x-circle text-danger"></i><span><code>TAXI_OUT</code> — waktu taksi sebelum lepas landas</span></li>
+          <li><i class="bi bi-x-circle text-danger"></i><span><code>WHEELS_OFF</code> — waktu roda terangkat</span></li>
+          <li><i class="bi bi-x-circle text-danger"></i><span><code>AIR_TIME</code> — durasi terbang aktual</span></li>
+          <li><i class="bi bi-x-circle text-danger"></i><span><code>WHEELS_ON</code> — waktu roda menyentuh landas</span></li>
+          <li><i class="bi bi-x-circle text-danger"></i><span><code>TAXI_IN</code> — waktu taksi setelah mendarat</span></li>
+          <li><i class="bi bi-x-circle text-danger"></i><span><code>ARRIVAL_DELAY</code> — keterlambatan kedatangan (data bocor)</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,33 @@
+{
+  "generated_at": null,
+  "model": {
+    "n_estimators": null,
+    "max_depth": null,
+    "min_samples_leaf": null,
+    "class_weight": null,
+    "random_state": null
+  },
+  "split": {
+    "type": null,
+    "train_period": null,
+    "test_period": null,
+    "n_train": null,
+    "n_test": null
+  },
+  "train": {
+    "accuracy": null,
+    "precision": null,
+    "recall": null,
+    "f1": null,
+    "roc_auc": null
+  },
+  "test": {
+    "accuracy": null,
+    "precision": null,
+    "recall": null,
+    "f1": null,
+    "roc_auc": null
+  },
+  "class_distribution": {},
+  "features": []
+}

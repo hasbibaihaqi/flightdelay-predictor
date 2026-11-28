@@ -1,0 +1,59 @@
+{
+  "generated_at": "2026-11-28 15:27:43",
+  "model": {
+    "algorithm": "Random Forest Classifier",
+    "n_estimators": 200,
+    "max_depth": 20,
+    "min_samples_leaf": 50,
+    "max_features": "sqrt",
+    "class_weight": "balanced",
+    "random_state": 42,
+    "sklearn_version": "1.5.1"
+  },
+  "split": {
+    "type": "stratified",
+    "test_size": 0.2,
+    "n_train": 4196386,
+    "n_test": 1049097,
+    "train_rows": 4196386,
+    "test_rows": 1049097
+  },
+  "train": {
+    "accuracy": 0.600385,
+    "precision": 0.275187,
+    "recall": 0.67708,
+    "f1": 0.391327,
+    "roc_auc": 0.68101
+  },
+  "test": {
+    "accuracy": 0.599582,
+    "precision": 0.273903,
+    "recall": 0.672655,
+    "f1": 0.389289,
+    "roc_auc": 0.677653
+  },
+  "class_distribution": {
+    "0": 4250279,
+    "1": 995204
+  },
+  "features": [
+    "MONTH",
+    "DAY_OF_WEEK",
+    "AIRLINE",
+    "ORIGIN_AIRPORT",
+    "DESTINATION_AIRPORT",
+    "SCHEDULED_HOUR",
+    "SCHEDULED_TIME",
+    "DISTANCE"
+  ],
+  "target_definition": "IS_DELAYED = (DEPARTURE_DELAY >= 15)",
+  "preprocessing": [
+    "Buang penerbangan CANCELLED == 1",
+    "Buang baris DEPARTURE_DELAY null",
+    "Buang kode bandara numerik DOT (anomali Oktober 2015)",
+    "Label biner: IS_DELAYED = (DEPARTURE_DELAY >= 15 menit)",
+    "Numerik: SimpleImputer(median) tanpa scaling",
+    "Kategorikal: SimpleImputer(most_frequent) + OneHotEncoder(handle_unknown=ignore)",
+    "Class imbalance: class_weight='balanced' pada RandomForestClassifier"
+  ]
+}
