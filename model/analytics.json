@@ -1,0 +1,490 @@
+{
+  "summary": {
+    "total_flights": 5245484,
+    "on_time_flights": 4250279,
+    "delayed_flights": 995205,
+    "on_time_rate": 0.8103,
+    "delay_rate": 0.1897,
+    "avg_departure_delay": 9.74
+  },
+  "by_month": [
+    {
+      "label": "Januari",
+      "month": 1,
+      "total": 457986,
+      "delayed": 90825,
+      "delay_rate": 0.1983
+    },
+    {
+      "label": "Februari",
+      "month": 2,
+      "total": 408674,
+      "delayed": 90992,
+      "delay_rate": 0.2227
+    },
+    {
+      "label": "Maret",
+      "month": 3,
+      "total": 493310,
+      "delayed": 95379,
+      "delay_rate": 0.1933
+    },
+    {
+      "label": "April",
+      "month": 4,
+      "total": 480631,
+      "delayed": 79734,
+      "delay_rate": 0.1659
+    },
+    {
+      "label": "Mei",
+      "month": 5,
+      "total": 491299,
+      "delayed": 89611,
+      "delay_rate": 0.1824
+    },
+    {
+      "label": "Juni",
+      "month": 6,
+      "total": 494777,
+      "delayed": 116599,
+      "delay_rate": 0.2357
+    },
+    {
+      "label": "Juli",
+      "month": 7,
+      "total": 515912,
+      "delayed": 109730,
+      "delay_rate": 0.2127
+    },
+    {
+      "label": "Agustus",
+      "month": 8,
+      "total": 505484,
+      "delayed": 96364,
+      "delay_rate": 0.1906
+    },
+    {
+      "label": "September",
+      "month": 9,
+      "total": 462871,
+      "delayed": 58427,
+      "delay_rate": 0.1262
+    },
+    {
+      "label": "Oktober",
+      "month": 10,
+      "total": 0,
+      "delayed": 0,
+      "delay_rate": 0.0
+    },
+    {
+      "label": "November",
+      "month": 11,
+      "total": 463373,
+      "delayed": 69651,
+      "delay_rate": 0.1503
+    },
+    {
+      "label": "Desember",
+      "month": 12,
+      "total": 471167,
+      "delayed": 97893,
+      "delay_rate": 0.2078
+    }
+  ],
+  "by_day": [
+    {
+      "label": "Senin",
+      "day": 1,
+      "total": 778322,
+      "delayed": 157991,
+      "delay_rate": 0.203
+    },
+    {
+      "label": "Selasa",
+      "day": 2,
+      "total": 765893,
+      "delayed": 144443,
+      "delay_rate": 0.1886
+    },
+    {
+      "label": "Rabu",
+      "day": 3,
+      "total": 780519,
+      "delayed": 144050,
+      "delay_rate": 0.1846
+    },
+    {
+      "label": "Kamis",
+      "day": 4,
+      "total": 777598,
+      "delayed": 155665,
+      "delay_rate": 0.2002
+    },
+    {
+      "label": "Jumat",
+      "day": 5,
+      "total": 772027,
+      "delayed": 147638,
+      "delay_rate": 0.1912
+    },
+    {
+      "label": "Sabtu",
+      "day": 6,
+      "total": 629444,
+      "delayed": 105450,
+      "delay_rate": 0.1675
+    },
+    {
+      "label": "Minggu",
+      "day": 7,
+      "total": 741681,
+      "delayed": 139968,
+      "delay_rate": 0.1887
+    }
+  ],
+  "by_hour": [
+    {
+      "label": "00:00",
+      "hour": 0,
+      "total": 13598,
+      "delayed": 2335,
+      "delay_rate": 0.1717
+    },
+    {
+      "label": "01:00",
+      "hour": 1,
+      "total": 4867,
+      "delayed": 874,
+      "delay_rate": 0.1796
+    },
+    {
+      "label": "02:00",
+      "hour": 2,
+      "total": 1315,
+      "delayed": 230,
+      "delay_rate": 0.1749
+    },
+    {
+      "label": "03:00",
+      "hour": 3,
+      "total": 719,
+      "delayed": 154,
+      "delay_rate": 0.2142
+    },
+    {
+      "label": "04:00",
+      "hour": 4,
+      "total": 525,
+      "delayed": 127,
+      "delay_rate": 0.2419
+    },
+    {
+      "label": "05:00",
+      "hour": 5,
+      "total": 106656,
+      "delayed": 6400,
+      "delay_rate": 0.06
+    },
+    {
+      "label": "06:00",
+      "hour": 6,
+      "total": 366176,
+      "delayed": 24947,
+      "delay_rate": 0.0681
+    },
+    {
+      "label": "07:00",
+      "hour": 7,
+      "total": 354591,
+      "delayed": 32223,
+      "delay_rate": 0.0909
+    },
+    {
+      "label": "08:00",
+      "hour": 8,
+      "total": 344116,
+      "delayed": 38814,
+      "delay_rate": 0.1128
+    },
+    {
+      "label": "09:00",
+      "hour": 9,
+      "total": 317081,
+      "delayed": 42649,
+      "delay_rate": 0.1345
+    },
+    {
+      "label": "10:00",
+      "hour": 10,
+      "total": 335272,
+      "delayed": 51445,
+      "delay_rate": 0.1534
+    },
+    {
+      "label": "11:00",
+      "hour": 11,
+      "total": 322952,
+      "delayed": 54356,
+      "delay_rate": 0.1683
+    },
+    {
+      "label": "12:00",
+      "hour": 12,
+      "total": 320724,
+      "delayed": 58891,
+      "delay_rate": 0.1836
+    },
+    {
+      "label": "13:00",
+      "hour": 13,
+      "total": 328518,
+      "delayed": 64285,
+      "delay_rate": 0.1957
+    },
+    {
+      "label": "14:00",
+      "hour": 14,
+      "total": 297025,
+      "delayed": 65090,
+      "delay_rate": 0.2191
+    },
+    {
+      "label": "15:00",
+      "hour": 15,
+      "total": 331795,
+      "delayed": 75450,
+      "delay_rate": 0.2274
+    },
+    {
+      "label": "16:00",
+      "hour": 16,
+      "total": 300923,
+      "delayed": 72690,
+      "delay_rate": 0.2416
+    },
+    {
+      "label": "17:00",
+      "hour": 17,
+      "total": 350763,
+      "delayed": 89050,
+      "delay_rate": 0.2539
+    },
+    {
+      "label": "18:00",
+      "hour": 18,
+      "total": 300263,
+      "delayed": 83133,
+      "delay_rate": 0.2769
+    },
+    {
+      "label": "19:00",
+      "hour": 19,
+      "total": 297370,
+      "delayed": 83326,
+      "delay_rate": 0.2802
+    },
+    {
+      "label": "20:00",
+      "hour": 20,
+      "total": 233641,
+      "delayed": 67111,
+      "delay_rate": 0.2872
+    },
+    {
+      "label": "21:00",
+      "hour": 21,
+      "total": 169274,
+      "delayed": 46159,
+      "delay_rate": 0.2727
+    },
+    {
+      "label": "22:00",
+      "hour": 22,
+      "total": 107114,
+      "delayed": 26850,
+      "delay_rate": 0.2507
+    },
+    {
+      "label": "23:00",
+      "hour": 23,
+      "total": 40206,
+      "delayed": 8616,
+      "delay_rate": 0.2143
+    }
+  ],
+  "by_airline": [
+    {
+      "code": "NK",
+      "label": "Spirit Air Lines (NK)",
+      "total": 105228,
+      "delayed": 29685,
+      "delay_rate": 0.2821
+    },
+    {
+      "code": "UA",
+      "label": "United Air Lines Inc. (UA)",
+      "total": 463384,
+      "delayed": 113809,
+      "delay_rate": 0.2456
+    },
+    {
+      "code": "F9",
+      "label": "Frontier Airlines Inc. (F9)",
+      "total": 82159,
+      "delayed": 19643,
+      "delay_rate": 0.2391
+    },
+    {
+      "code": "B6",
+      "label": "JetBlue Airways (B6)",
+      "total": 240989,
+      "delayed": 53661,
+      "delay_rate": 0.2227
+    },
+    {
+      "code": "WN",
+      "label": "Southwest Airlines Co. (WN)",
+      "total": 1141618,
+      "delayed": 250821,
+      "delay_rate": 0.2197
+    },
+    {
+      "code": "MQ",
+      "label": "American Eagle Airlines Inc. (MQ)",
+      "total": 257898,
+      "delayed": 53555,
+      "delay_rate": 0.2077
+    },
+    {
+      "code": "VX",
+      "label": "Virgin America (VX)",
+      "total": 55928,
+      "delayed": 10160,
+      "delay_rate": 0.1817
+    },
+    {
+      "code": "AA",
+      "label": "American Airlines Inc. (AA)",
+      "total": 638500,
+      "delayed": 114006,
+      "delay_rate": 0.1786
+    },
+    {
+      "code": "EV",
+      "label": "Atlantic Southeast Airlines (EV)",
+      "total": 511495,
+      "delayed": 90862,
+      "delay_rate": 0.1776
+    },
+    {
+      "code": "OO",
+      "label": "Skywest Airlines Inc. (OO)",
+      "total": 529826,
+      "delayed": 90632,
+      "delay_rate": 0.1711
+    },
+    {
+      "code": "US",
+      "label": "US Airways Inc. (US)",
+      "total": 194648,
+      "delayed": 29061,
+      "delay_rate": 0.1493
+    },
+    {
+      "code": "DL",
+      "label": "Delta Air Lines Inc. (DL)",
+      "total": 796522,
+      "delayed": 116703,
+      "delay_rate": 0.1465
+    },
+    {
+      "code": "AS",
+      "label": "Alaska Airlines Inc. (AS)",
+      "total": 157418,
+      "delayed": 17418,
+      "delay_rate": 0.1106
+    },
+    {
+      "code": "HA",
+      "label": "Hawaiian Airlines Inc. (HA)",
+      "total": 69871,
+      "delayed": 5189,
+      "delay_rate": 0.0743
+    }
+  ],
+  "top_origins": [
+    {
+      "code": "ORD",
+      "label": "ORD - Chicago O'Hare Inter",
+      "total": 277336,
+      "delayed": 67553,
+      "delay_rate": 0.2436
+    },
+    {
+      "code": "DEN",
+      "label": "DEN - Denver International",
+      "total": 193932,
+      "delayed": 44343,
+      "delay_rate": 0.2287
+    },
+    {
+      "code": "DFW",
+      "label": "DFW - Dallas/Fort Worth In",
+      "total": 233297,
+      "delayed": 51363,
+      "delay_rate": 0.2202
+    },
+    {
+      "code": "LAS",
+      "label": "LAS - McCarran Internation",
+      "total": 132245,
+      "delayed": 28663,
+      "delay_rate": 0.2167
+    },
+    {
+      "code": "IAH",
+      "label": "IAH - George Bush Intercon",
+      "total": 144492,
+      "delayed": 30765,
+      "delay_rate": 0.2129
+    },
+    {
+      "code": "LAX",
+      "label": "LAX - Los Angeles Internat",
+      "total": 192509,
+      "delayed": 40806,
+      "delay_rate": 0.212
+    },
+    {
+      "code": "SFO",
+      "label": "SFO - San Francisco Intern",
+      "total": 145860,
+      "delayed": 30427,
+      "delay_rate": 0.2086
+    },
+    {
+      "code": "PHX",
+      "label": "PHX - Phoenix Sky Harbor I",
+      "total": 145913,
+      "delayed": 27446,
+      "delay_rate": 0.1881
+    },
+    {
+      "code": "ATL",
+      "label": "ATL - Hartsfield-Jackson A",
+      "total": 344279,
+      "delayed": 61617,
+      "delay_rate": 0.179
+    },
+    {
+      "code": "MSP",
+      "label": "MSP - Minneapolis-Saint Pa",
+      "total": 111309,
+      "delayed": 16828,
+      "delay_rate": 0.1512
+    }
+  ],
+  "generated_at": "2026-11-28 17:48:00"
+}
